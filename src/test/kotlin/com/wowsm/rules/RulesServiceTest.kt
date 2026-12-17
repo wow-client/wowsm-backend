@@ -1,7 +1,6 @@
 package com.wowsm.rules
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.KotlinModule
+import tools.jackson.databind.ObjectMapper
 import com.wowsm.config.AppProperties
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
@@ -15,7 +14,7 @@ class RulesServiceTest {
 
     private fun service() = RulesService(
         AppProperties(dataPath = tempDir.toString()),
-        ObjectMapper().registerModule(KotlinModule.Builder().build()),
+        ObjectMapper(),
     )
 
     @Test
@@ -37,7 +36,7 @@ class RulesServiceTest {
 
     @Test
     fun `file path falls back to app data when blank`() {
-        val rules = RulesService(AppProperties(), ObjectMapper().registerModule(KotlinModule.Builder().build())).get()
+        val rules = RulesService(AppProperties(), ObjectMapper()).get()
         assertNotNull(rules)
     }
 

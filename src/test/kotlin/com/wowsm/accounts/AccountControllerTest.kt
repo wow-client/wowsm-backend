@@ -61,7 +61,7 @@ class AccountControllerTest {
         mockMvc.perform(
             post("/api/accounts")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"username":"","password":"x"}"""),
+                .content("""{"username":"","password":"x","gmLevel":0,"realmId":-1,"expansion":2}"""),
         ).andExpect(status().isBadRequest)
     }
 
