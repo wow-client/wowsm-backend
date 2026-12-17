@@ -109,7 +109,7 @@ sonar {
     properties {
         property("sonar.projectKey", System.getenv("SONAR_PROJECT_KEY") ?: "wow-client_wowsm-backend")
         property("sonar.organization", System.getenv("SONAR_ORGANIZATION") ?: "wow-client")
-        property("sonar.host.url", System.getenv("SONAR_HOST_URL") ?: "https://sonarcloud.io")
+        property("sonar.host.url", System.getenv("SONAR_HOST_URL") ?: "https://sonarqube.us")
         property("sonar.coverage.jacoco.xmlReportPaths", "${layout.buildDirectory.get()}/reports/jacoco/test/jacocoTestReport.xml")
     }
 }
