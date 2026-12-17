@@ -58,6 +58,8 @@ jobs:
   sonar:
     name: SonarQube Cloud
     needs: build-test
+    # SonarQube Cloud (plano atual) só permite análise de PRs e da branch principal.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -93,8 +95,7 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
           ./gradlew sonarqube --no-daemon \
-            -Dsonar.token="$SONAR_TOKEN" \
-            -Dsonar.branch.name="${{ github.ref_name }}"
+            -Dsonar.token="$SONAR_TOKEN"
 
       - name: Quality Gate
         uses: SonarSource/sonarqube-quality-gate-action@v1
