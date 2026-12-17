@@ -25,11 +25,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -64,11 +64,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -98,12 +98,14 @@ jobs:
 
       - name: Quality Gate
         uses: SonarSource/sonarqube-quality-gate-action@v1
+        with:
+          scanMetadataReportFile: build/sonar/report-task.txt
         timeout-minutes: 5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
-  docker:
-    name: Docker build + security scan
+  docker-build:
+    name: Docker build
     needs: build-test
     runs-on: ubuntu-latest
     steps:
@@ -112,8 +114,32 @@ jobs:
       - name: Build da imagem
         run: docker build -t wowsm-backend:ci .
 
+      - name: Salvar imagem
+        run: docker save wowsm-backend:ci -o "$RUNNER_TEMP/wowsm-backend.tar"
+
+      - name: Upload da imagem
+        uses: actions/upload-artifact@v4
+        with:
+          name: wowsm-backend-image
+          path: ${{ runner.temp }}/wowsm-backend.tar
+          retention-days: 1
+
+  security-scan:
+    name: Security scan (Trivy)
+    needs: docker-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download da imagem
+        uses: actions/download-artifact@v4
+        with:
+          name: wowsm-backend-image
+          path: ${{ runner.temp }}
+
+      - name: Carregar imagem
+        run: docker load -i "$RUNNER_TEMP/wowsm-backend.tar"
+
       - name: Trivy (vulnerabilidades HIGH/CRITICAL)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: wowsm-backend:ci
           format: table
